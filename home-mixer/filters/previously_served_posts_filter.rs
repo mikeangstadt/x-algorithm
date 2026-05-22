@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use crate::models::candidate::PostCandidate;
 use crate::models::query::ScoredPostsQuery;
 use crate::params::EnableServedFilterAllRequests;
@@ -22,10 +24,12 @@ impl Filter<ScoredPostsQuery, PostCandidate> for PreviouslyServedPostsFilter {
         query: &ScoredPostsQuery,
         candidates: Vec<PostCandidate>,
     ) -> FilterResult<PostCandidate> {
+        let served_set: HashSet<u64> = query.served_ids.iter().copied().collect();
+
         let (removed, kept): (Vec<_>, Vec<_>) = candidates.into_iter().partition(|c| {
             get_related_post_ids(c)
                 .iter()
-                .any(|id| query.served_ids.contains(id))
+                .any(|id| served_set.contains(id))
         });
 
         FilterResult { kept, removed }
