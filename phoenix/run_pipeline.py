@@ -65,12 +65,12 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 logging.getLogger("jax").setLevel(logging.WARNING)
 log = logging.getLogger(__name__)
 
-IDX_FAV = 1  # SERVER_TWEET_FAV
-IDX_REPLY = 4  # SERVER_TWEET_REPLY
-IDX_QUOTE = 5  # SERVER_TWEET_QUOTE
-IDX_RT = 6  # SERVER_TWEET_RETWEET
-IDX_DWELL = 11  # CLIENT_TWEET_RECAP_DWELLED
-IDX_VQV = 13  # CLIENT_TWEET_VIDEO_QUALITY_VIEW
+IDX_FAV = 0  # favorite_score
+IDX_REPLY = 1  # reply_score
+IDX_QUOTE = 11  # quote_score
+IDX_RT = 2  # repost_score
+IDX_DWELL = 10  # dwell_score
+IDX_VQV = 6  # vqv_score
 
 
 def _hash_ids(ids, scales, biases, modulus, num_buckets):
