@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use crate::models::candidate::PostCandidate;
 use crate::models::query::ScoredPostsQuery;
 use crate::util::candidates_util::get_related_post_ids;
@@ -14,6 +16,8 @@ impl Filter<ScoredPostsQuery, PostCandidate> for PreviouslySeenPostsFilter {
         query: &ScoredPostsQuery,
         candidates: Vec<PostCandidate>,
     ) -> FilterResult<PostCandidate> {
+        let seen_set: HashSet<u64> = query.seen_ids.iter().copied().collect();
+
         let bloom_filters = query
             .bloom_filter_entries
             .iter()
@@ -22,7 +26,7 @@ impl Filter<ScoredPostsQuery, PostCandidate> for PreviouslySeenPostsFilter {
 
         let (removed, kept): (Vec<_>, Vec<_>) = candidates.into_iter().partition(|c| {
             get_related_post_ids(c).iter().any(|&post_id| {
-                query.seen_ids.contains(&post_id)
+                seen_set.contains(&post_id)
                     || bloom_filters
                         .iter()
                         .any(|filter| filter.may_contain(post_id))

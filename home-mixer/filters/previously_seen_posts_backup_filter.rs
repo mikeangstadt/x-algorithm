@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use crate::models::candidate::PostCandidate;
 use crate::models::query::ScoredPostsQuery;
 use crate::util::candidates_util::get_related_post_ids;
@@ -18,10 +20,12 @@ impl Filter<ScoredPostsQuery, PostCandidate> for PreviouslySeenPostsBackupFilter
             };
         }
 
+        let impressed_set: HashSet<u64> = query.impressed_post_ids.iter().copied().collect();
+
         let (removed, kept): (Vec<_>, Vec<_>) = candidates.into_iter().partition(|c| {
             get_related_post_ids(c)
                 .iter()
-                .any(|id| query.impressed_post_ids.contains(id))
+                .any(|id| impressed_set.contains(id))
         });
 
         FilterResult { kept, removed }
